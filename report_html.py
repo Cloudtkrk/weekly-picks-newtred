@@ -274,8 +274,14 @@ def _write(path: str, doc: str):
         f.write(doc)
 
 
+import datetime as _dt
+
+
 def _ratio_html(r) -> str:
     """売れ筋カードの LIVE／動画 売上比率バー (内訳が無い商品は出さない)"""
+    # 2026-12-22 以降に生成するものから表示する (ユーザー指示: 変更は来週以降に反映。12-21月曜の公開には入れない)
+    if _dt.datetime.now(_dt.timezone(_dt.timedelta(hours=9))).date() < _dt.date(2026, 12, 22):
+        return ""
     v = r.get("LIVE比率", "")
     if v in ("", None) or r.get("枠") != "売れ筋":
         return ""
