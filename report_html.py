@@ -42,6 +42,12 @@ header .date{color:var(--sub); font-size:13px}
 .stats{color:var(--sub); font-size:12.5px; margin-bottom:2px}
 .stats b{color:var(--ink); font-variant-numeric:tabular-nums}
 .reward{color:var(--hot); font-weight:700}
+.ratio{margin-top:6px; font-size:11.5px; color:var(--sub)}
+.ratio .bar{display:flex; height:8px; border-radius:99px; overflow:hidden; background:var(--tag-bg); margin-top:3px}
+.ratio .bar i{display:block; height:100%}
+.ratio .bar .lv{background:#ff4d79}
+.ratio .bar .vd{background:#4d8dff}
+.ratio b{color:var(--ink); font-variant-numeric:tabular-nums}
 .tags{margin-top:6px; display:flex; gap:6px; flex-wrap:wrap}
 .tag{font-size:11px; padding:2px 8px; border-radius:99px; background:var(--tag-bg);
      color:var(--sub); font-weight:600}
@@ -268,6 +274,19 @@ def _write(path: str, doc: str):
         f.write(doc)
 
 
+def _ratio_html(r) -> str:
+    """売れ筋カードの LIVE／動画 売上比率バー (内訳が無い商品は出さない)"""
+    v = r.get("LIVE比率", "")
+    if v in ("", None) or r.get("枠") != "売れ筋":
+        return ""
+    try:
+        lv = max(0, min(100, int(round(float(v)))))
+    except (TypeError, ValueError):
+        return ""
+    return (f'<div class="ratio">📺 LIVE <b>{lv}%</b> ／ 🎥 動画 <b>{100 - lv}%</b>'
+            f'<div class="bar"><i class="lv" style="width:{lv}%"></i><i class="vd" style="width:{100 - lv}%"></i></div></div>')
+
+
 def _tag_html(tags: str) -> str:
     if not tags:
         return ""
@@ -348,7 +367,7 @@ def _card(r, kind: str, embed_fn=None) -> str:
     return (f'<div class="card{" tap" if r.get("枠") == "TAP" else ""}">{img}<div class="body">{rec}'
             f'<a class="name" href="{_h.escape(link)}" target="_blank">{_h.escape(str(r["商品名"]))}</a>'
             f'<div class="stats">{line1}</div>'
-            f'{_tag_html(r["タグ"])}{vid}</div></div>')
+            f'{_ratio_html(r)}{_tag_html(r["タグ"])}{vid}</div></div>')
 
 
 def _section(tbl, kind: str, embed_fn=None) -> str:

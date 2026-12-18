@@ -162,6 +162,9 @@ def build_table(prod: pd.DataFrame, videos: pd.DataFrame,
         "成立率": df["creator_cvr_pct"].map(lambda v: f"{v:.0f}%"),
         "評価": df["rating"],
         "タグ": df.apply(tags, axis=1),
+        # LIVE売上÷(LIVE+動画売上)。内訳が無い商品は空 (サイトの比率バー用)
+        "LIVE比率": df.apply(lambda r: round(float(r["live_share"]) * 100)
+                           if (r.get("live_gmv", 0) + r.get("video_gmv_30d", 0)) > 0 else "", axis=1),
         "掲載日": df["listed_at"].dt.strftime("%Y-%m-%d"),
         "商品リンク": df["tiktok_link"],
         "商品ID": df["tiktok_link"].astype(str).str.extract(r"/product/(\d+)")[0].fillna(""),
