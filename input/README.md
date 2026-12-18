@@ -35,3 +35,4 @@ CSVの「画像リンク」の img.kalocdn.com/tiktok.product/<ID>/cover.png は
 - 2026-12-04 画像追加
 - 2026-12-04 画像追加2
 - 2026-12-18 画像追加
+- 画像追加2
